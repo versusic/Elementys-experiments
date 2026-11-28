@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grimoire of Scaling - Character Stat Forger</title>
+  <style>
+    :root {
+      --bg-dark: #1a1714;
+      --bg-panel: #26211c;
+      --bg-inset: #120f0d;
+      --bg-active: #33291a;
+      --border-gold: #9c7a3c;
+      --text-gold: #e6c27a;
+      --text-light: #d9d0c1;
+      --text-muted: #8c8273;
+      --btn-red: #5e1914;
+      --btn-red-hover: #7d221b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: Georgia, "Times New Roman", serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Outer Ornate Gold Frame */
+    .main-frame {
+      background-color: var(--bg-panel);
+      border: 3px ridge var(--border-gold);
+      outline: 2px solid var(--border-gold);
+      outline-offset: -6px;
+      padding: 22px 24px;
+      max-width: 100%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .title {
+      margin: 0 0 6px 0;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--text-gold);
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      margin: 0 0 16px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--text-light);
+    }
+
+    /* Horizontal Slider Box */
+    .slider-frame {
+      background-color: var(--bg-dark);
+      border: 2px inset #0d0b09;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .active-lvl-label {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--text-gold);
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: var(--bg-inset);
+      border: 1px solid #3a3127;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 22px;
+      background: var(--border-gold);
+      border: 2px outset #d4af63;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 22px;
+      background: var(--border-gold);
+      border: 2px outset #d4af63;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 4px 0 4px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.8rem;
+      color: var(--text-gold);
+      user-select: none;
+    }
+
+    /* Matrix Grid */
+    .grid-wrapper {
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+
+    table.stat-grid {
+      border-collapse: separate;
+      border-spacing: 4px 6px;
+      margin: 0 auto;
+    }
+
+    .corner-header {
+      text-align: left;
+      font-size: 0.82rem;
+      font-weight: bold;
+      color: var(--border-gold);
+      padding-right: 10px;
+      min-width: 155px;
+    }
+
+    .col-header {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px 2px;
+      min-width: 62px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .col-header.active {
+      color: var(--text-gold);
+      background-color: var(--bg-active);
+    }
+
+    .stat-label {
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: var(--text-light);
+      text-align: left;
+      padding-right: 10px;
+      white-space: nowrap;
+    }
+
+    .stat-input {
+      width: 64px;
+      padding: 5px 4px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      font-weight: bold;
+      text-align: center;
+      background-color: var(--bg-inset);
+      color: var(--text-muted);
+      border: 2px inset #0a0807;
+      outline: none;
+    }
+
+    .stat-input:not(:disabled) {
+      background-color: var(--bg-active);
+      color: var(--text-gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .stat-input:disabled {
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    /* Bottom Action Bar & Error Message */
+    .btn-frame {
+      text-align: center;
+    }
+
+    .calc-btn {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--text-gold);
+      background-color: var(--btn-red);
+      border: 3px outset #8f2922;
+      padding: 8px 28px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    .calc-btn:hover {
+      background-color: var(--btn-red-hover);
+      color: #ffffff;
+    }
+
+    .calc-btn:active {
+      border-style: inset;
+    }
+
+    .error-banner {
+      margin-top: 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      color: #ff7b72;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-frame">
+    <h1 class="title">⚔ CHARACTER ATTRIBUTE &amp; LEVEL SCALING ⚔</h1>
+    <p class="subtitle">
+      Select a Level tier with the slider to unlock &amp; edit its attributes, then forge the remaining tiers.
+    </p>
+
+    <div class="slider-frame">
+      <div id="activeLvlLabel" class="active-lvl-label">ACTIVE TIER: LEVEL 0 (BASE TIER)</div>
+      <input id="levelSlider" type="range" min="0" max="10" step="1" value="0" />
+      <div class="slider-ticks" id="sliderTicks"></div>
+    </div>
+
+    <div class="grid-wrapper">
+      <table class="stat-grid" id="statGrid"></table>
+    </div>
+
+    <div class="btn-frame">
+      <button id="calcBtn" class="calc-btn">⚔ CALCULATE ⚔</button>
+      <div id="errorBanner" class="error-banner"></div>
+    </div>
+  </div>
+
+  <script>
+    const MULTIPLIERS = {
+      0: 1.00,
+      1: 1.10,
+      2: 1.15,
+      3: 1.20,
+      4: 1.25,
+      5: 1.30,
+      6: 1.35,
+      7: 1.40,
+      8: 1.45,
+      9: 1.50,
+      10: 1.60,
+    };
+
+    const STATS = [
+      "Attack",
+      "Ability Power",
+      "Speed",
+      "Defense",
+      "Magical Defense",
+    ];
+
+    const levelSlider = document.getElementById("levelSlider");
+    const activeLvlLabel = document.getElementById("activeLvlLabel");
+    const sliderTicks = document.getElementById("sliderTicks");
+    const statGrid = document.getElementById("statGrid");
+    const calcBtn = document.getElementById("calcBtn");
+    const errorBanner = document.getElementById("errorBanner");
+
+    const colHeaders = {};
+    const inputs = Array.from({ length: 11 }, () => []);
+
+    function buildUI() {
+      // Build slider tick numbers (0 to 10)
+      for (let lvl = 0; lvl <= 10; lvl++) {
+        const tick = document.createElement("span");
+        tick.textContent = lvl;
+        sliderTicks.appendChild(tick);
+      }
+
+      // Build Header Row
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      const cornerTh = document.createElement("th");
+      cornerTh.className = "corner-header";
+      cornerTh.textContent = "ATTRIBUTES";
+      headerRow.appendChild(cornerTh);
+
+      for (let lvl = 0; lvl <= 10; lvl++) {
+        const th = document.createElement("th");
+        th.className = "col-header";
+        const bonusTag = lvl === 0 ? "BASE" : (lvl === 1 || lvl === 10 ? "+10%" : "+5%");
+        th.innerHTML = `LV ${lvl}<br>(${bonusTag})`;
+        headerRow.appendChild(th);
+        colHeaders[lvl] = th;
+      }
+      thead.appendChild(headerRow);
+      statGrid.appendChild(thead);
+
+      // Build 5 Stat Rows
+      const tbody = document.createElement("tbody");
+      STATS.forEach((statName, rowIdx) => {
+        const tr = document.createElement("tr");
+
+        const labelTd = document.createElement("td");
+        labelTd.className = "stat-label";
+        labelTd.textContent = `◆ ${statName}`;
+        tr.appendChild(labelTd);
+
+        for (let lvl = 0; lvl <= 10; lvl++) {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.value = "100";
+          input.className = "stat-input";
+          input.setAttribute("aria-label", `${statName} Level ${lvl}`);
+          td.appendChild(input);
+          tr.appendChild(td);
+          inputs[lvl][rowIdx] = input;
+        }
+
+        tbody.appendChild(tr);
+      });
+      statGrid.appendChild(tbody);
+    }
+
+    function onSliderChange() {
+      const selectedLvl = parseInt(levelSlider.value, 10);
+      errorBanner.textContent = "";
+
+      const bonusDesc =
+        selectedLvl === 0
+          ? "BASE TIER"
+          : `TOTAL SCALE: ${Math.round(MULTIPLIERS[selectedLvl] * 100)}%`;
+
+      activeLvlLabel.textContent = `ACTIVE TIER: LEVEL ${selectedLvl} (${bonusDesc})`;
+
+      for (let lvl = 0; lvl <= 10; lvl++) {
+        const isSelected = lvl === selectedLvl;
+        colHeaders[lvl].classList.toggle("active", isSelected);
+
+        inputs[lvl].forEach((input) => {
+          input.disabled = !isSelected;
+        });
+      }
+    }
+
+    function calculateStats() {
+      errorBanner.textContent = "";
+      const selectedLvl = parseInt(levelSlider.value, 10);
+      const selectedMult = MULTIPLIERS[selectedLvl];
+      const baseValues = [];
+
+      // Validate and derive Level 0 base stats
+      for (let idx = 0; idx < STATS.length; idx++) {
+        const rawVal = inputs[selectedLvl][idx].value.trim();
+        const numVal = Number(rawVal);
+
+        if (rawVal === "" || Number.isNaN(numVal) || numVal < 0) {
+          errorBanner.textContent = `Invalid Attribute Value: Enter a positive number for '${STATS[idx]}' at Level ${selectedLvl}.`;
+          inputs[selectedLvl][idx].focus();
+          return;
+        }
+
+        baseValues.push(numVal / selectedMult);
+      }
+
+      // Populate the other 10 levels
+      for (let lvl = 0; lvl <= 10; lvl++) {
+        if (lvl === selectedLvl) continue;
+        const mult = MULTIPLIERS[lvl];
+
+        for (let idx = 0; idx < STATS.length; idx++) {
+          const scaled = baseValues[idx] * mult;
+          // Avoid floating-point artifacts like 114.99999999999999
+          const rounded = Math.round(scaled * 10000) / 10000;
+          inputs[lvl][idx].value = Number.isInteger(rounded)
+            ? String(rounded)
+            : rounded.toFixed(1);
+        }
+      }
+    }
+
+    buildUI();
+    onSliderChange();
+
+    levelSlider.addEventListener("input", onSliderChange);
+    calcBtn.addEventListener("click", calculateStats);
+  </script>
+</body>
+</html>
